@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ספריית שיעורי תורה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Frank+Ruhl+Libre:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#B8860B;--gold-l:#F5E6C0;--gold-d:#7A5C00;
+  --cream:#FDF8EE;--cream-d:#F0E8D4;
+  --brown:#5C3A1E;--brown-d:#2C1A0A;
+  --text:#2C1A0A;--muted:#7A5C3A;
+  --bdr:rgba(139,101,20,0.2);--bds:rgba(139,101,20,0.4);
+  --r:12px;--rs:8px;
+  --sidebar:270px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',sans-serif;background:var(--cream);color:var(--text);direction:rtl;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{background:linear-gradient(135deg,#2C1A0A,#5C3A1E);padding:0.7rem 1.25rem;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:0.85rem;flex-shrink:0}
+.hdr-title{font-family:'Frank Ruhl Libre',serif;font-size:1.3rem;color:var(--gold-l);font-weight:700;flex:1}
+.hdr-sub{color:rgba(245,230,192,0.5);font-size:0.7rem}
+.api-wrap{display:flex;align-items:center;gap:0.45rem}
+.api-wrap input{padding:0.32rem 0.65rem;font-size:0.72rem;border:1px solid var(--bds);border-radius:var(--rs);background:rgba(255,255,255,0.1);color:var(--gold-l);outline:none;direction:ltr;font-family:monospace;width:200px}
+.api-wrap input::placeholder{color:rgba(245,230,192,0.35)}
+.api-wrap input:focus{border-color:var(--gold)}
+.apibdg{font-size:0.67rem;padding:0.15rem 0.45rem;border-radius:20px;font-weight:600;white-space:nowrap}
+.apibdg.ok{background:#2A5A2A;color:#90E090}
+.apibdg.no{background:#5A2A2A;color:#F09090}
+.app-body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:var(--sidebar);background:#fff;border-left:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.sb-hdr{padding:0.75rem 0.85rem;border-bottom:1px solid var(--bdr);background:var(--cream-d)}
+.sb-title{font-family:'Frank Ruhl Libre',serif;font-size:0.9rem;font-weight:700;color:var(--brown-d);margin-bottom:0.45rem}
+.sb-search{width:100%;padding:0.38rem 0.6rem;font-size:0.78rem;border:1px solid var(--bds);border-radius:var(--rs);background:var(--cream);color:var(--text);direction:rtl;outline:none;font-family:'Heebo',sans-serif}
+.sb-search:focus{border-color:var(--gold)}
+.sb-list{flex:1;overflow-y:auto;padding:0.45rem}
+.new-btn{display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem;border:2px dashed var(--bds);border-radius:var(--rs);cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--muted);transition:all 0.2s;margin-bottom:0.45rem;background:none;width:100%;font-family:'Heebo',sans-serif}
+.new-btn:hover{border-color:var(--gold);color:var(--gold-d);background:var(--gold-l)}
+.sc{padding:0.6rem 0.7rem;border-radius:var(--rs);cursor:pointer;transition:all 0.2s;margin-bottom:0.3rem;border:1px solid transparent}
+.sc:hover{background:var(--cream-d);border-color:var(--bdr)}
+.sc.active{background:var(--gold-l);border-color:var(--gold)}
+.sc-top{display:flex;align-items:flex-start;gap:0.35rem}
+.sc-name{font-size:0.8rem;font-weight:700;color:var(--brown-d);flex:1;line-height:1.3}
+.star-btn{background:none;border:none;cursor:pointer;font-size:0.85rem;opacity:0.35;padding:0;flex-shrink:0;transition:opacity 0.2s}
+.star-btn.on{opacity:1}
+.sc-rabbi{font-size:0.72rem;color:var(--muted);margin-top:0.12rem}
+.sc-meta{display:flex;gap:0.35rem;margin-top:0.28rem;flex-wrap:wrap;align-items:center}
+.sbdg{font-size:0.62rem;padding:0.08rem 0.38rem;border-radius:20px;font-weight:600}
+.s-ready{background:#E0F0E0;color:#2A5A2A}
+.s-proc{background:#FFF3CC;color:#7A5C00}
+.s-check{background:#FFE0E0;color:#A32D2D}
+.s-new{background:var(--cream-d);color:var(--muted)}
+.ttag{font-size:0.62rem;padding:0.08rem 0.38rem;border-radius:20px;background:var(--cream-d);color:var(--muted);border:0.5px solid var(--bds)}
+.sc-date{font-size:0.66rem;color:var(--muted)}
+.no-sh{text-align:center;padding:1.5rem 0.75rem;color:var(--muted);font-size:0.78rem;opacity:0.65}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.85rem;padding:2rem;opacity:0.55}
+.empty-icon{font-size:2.5rem}
+.empty-text{font-family:'Frank Ruhl Libre',serif;font-size:1.1rem;color:var(--brown-d)}
+.empty-sub{font-size:0.8rem;color:var(--muted);text-align:center}
+.sv{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.sv-hdr{padding:0.75rem 1.1rem;border-bottom:1px solid var(--bdr);background:var(--cream-d);flex-shrink:0}
+.sv-name{font-family:'Frank Ruhl Libre',serif;font-size:1.15rem;font-weight:700;color:var(--brown-d);border:none;background:transparent;direction:rtl;font-family:'Frank Ruhl Libre',serif;outline:none;width:100%;cursor:text}
+.sv-name:focus{border-bottom:1px solid var(--gold)}
+.sv-meta{display:flex;gap:0.65rem;margin-top:0.45rem;flex-wrap:wrap;align-items:center}
+.mf{display:flex;align-items:center;gap:0.25rem;font-size:0.75rem;color:var(--muted)}
+.mf input,.mf select{padding:0.18rem 0.4rem;font-size:0.72rem;border:1px solid var(--bds);border-radius:var(--rs);background:var(--cream);color:var(--text);direction:rtl;outline:none;font-family:'Heebo',sans-serif}
+.sv-acts{display:flex;gap:0.45rem;margin-top:0.5rem;flex-wrap:wrap}
+.tabs-bar{display:flex;border-bottom:2px solid var(--gold-l);padding:0 1.1rem;background:#fff;flex-shrink:0;overflow-x:auto}
+.tb{padding:0.55rem 0.8rem;font-size:0.77rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;white-space:nowrap;background:none;border-top:none;border-right:none;border-left:none;font-family:'Heebo',sans-serif}
+.tb.on{color:var(--gold-d);border-bottom-color:var(--gold)}
+.tb:hover:not(.on){color:var(--brown)}
+.panels{flex:1;overflow-y:auto}
+.panel{display:none;padding:1.1rem}
+.panel.on{display:block}
+.upload-area{border:2px dashed var(--bds);border-radius:var(--r);padding:2rem 1rem;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--cream);margin-bottom:0.85rem}
+.upload-area:hover,.upload-area.over{border-color:var(--gold);background:var(--gold-l)}
+.uicon{font-size:1.8rem;margin-bottom:0.35rem}
+.utext{font-size:0.85rem;font-weight:600;color:var(--brown-d)}
+.usub{font-size:0.72rem;color:var(--muted)}
+input[type=file]{display:none}
+.fbar{background:var(--cream-d);border:0.5px solid var(--bds);border-radius:var(--rs);padding:0.55rem 0.85rem;display:flex;align-items:center;gap:0.6rem;margin-bottom:0.85rem;flex-wrap:wrap}
+.ctag{background:var(--gold-l);color:var(--gold-d);font-size:0.68rem;font-weight:700;padding:0.12rem 0.42rem;border-radius:20px}
+.prog-wrap{background:var(--cream-d);border:0.5px solid var(--bds);border-radius:var(--r);padding:0.85rem 1.1rem;margin-top:0.7rem}
+.steps-row{display:flex;gap:0;border-radius:var(--rs);overflow:hidden;border:0.5px solid var(--bds);margin-bottom:0.65rem}
+.sp{flex:1;padding:0.32rem 0.2rem;text-align:center;font-size:0.62rem;font-weight:600;color:var(--muted);background:var(--cream-d);border-left:0.5px solid var(--bds);transition:all 0.3s}
+.sp:last-child{border-left:none}
+.sp.on{background:var(--gold);color:#fff}
+.sp.done{background:var(--gold-l);color:var(--gold-d)}
+.pbg{background:rgba(0,0,0,0.07);border-radius:20px;height:7px;overflow:hidden;margin-bottom:0.45rem}
+.pb{background:linear-gradient(90deg,var(--gold),var(--gold-d));height:100%;border-radius:20px;transition:width 0.5s;width:0%}
+.pstat{font-size:0.77rem;color:var(--muted);display:flex;align-items:center;gap:0.45rem}
+.spin{width:15px;height:15px;border:2px solid var(--gold-l);border-top-color:var(--gold);border-radius:50%;animation:sp .85s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tbox{background:var(--cream);border:0.5px solid var(--bds);border-radius:var(--rs);padding:1.25rem;font-size:0.88rem;line-height:1.95;color:var(--text);min-height:250px;font-family:'Heebo',sans-serif;direction:rtl}
+.tbox.raw{white-space:pre-wrap;font-size:0.85rem;line-height:1.85}
+.tbox h2{font-family:'Frank Ruhl Libre',serif;font-size:1.05rem;font-weight:700;color:var(--brown-d);margin:1.1rem 0 0.42rem;padding-bottom:0.25rem;border-bottom:1px solid var(--gold-l)}
+.tbox h2:first-child{margin-top:0}
+.tbox p{margin-bottom:0.65rem;line-height:1.9}
+.unclear{background:#FFF3CC;color:#7A5C00;padding:0.05rem 0.28rem;border-radius:4px;font-size:0.88em;border:1px solid #E8C862;cursor:help}
+.view-bar{display:flex;gap:0.45rem;margin-bottom:0.75rem;flex-wrap:wrap;align-items:center}
+.vbtn{padding:0.32rem 0.72rem;font-size:0.74rem;font-weight:600;background:var(--cream-d);color:var(--brown);border:1.5px solid var(--bds);border-radius:20px;cursor:pointer;transition:all 0.2s;font-family:'Heebo',sans-serif}
+.vbtn:hover{background:var(--gold-l);border-color:var(--gold)}
+.vbtn.on{background:var(--gold);color:#fff;border-color:var(--gold-d)}
+.sum-sec{margin-bottom:1.1rem}
+.sum-h{font-family:'Frank Ruhl Libre',serif;font-size:0.97rem;font-weight:700;color:var(--brown-d);margin-bottom:0.42rem;padding-bottom:0.25rem;border-bottom:1px solid var(--gold-l)}
+.sum-p{font-size:0.85rem;color:var(--text);line-height:1.7}
+.sum-li{display:flex;gap:0.45rem;margin-bottom:0.35rem;font-size:0.83rem;line-height:1.6}
+.sum-li::before{content:"•";color:var(--gold);font-weight:700;flex-shrink:0}
+.sbdge{display:inline-block;background:var(--gold-l);color:var(--gold-d);padding:0.13rem 0.48rem;border-radius:20px;font-size:0.72rem;font-weight:600;margin:0.13rem;font-family:'Frank Ruhl Libre',serif}
+.src-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem}
+.src-grp{background:var(--cream-d);border:0.5px solid var(--bds);border-radius:var(--rs);padding:0.75rem}
+.src-gt{font-size:0.77rem;font-weight:700;color:var(--brown-d);margin-bottom:0.42rem}
+.src-it{font-size:0.77rem;color:var(--text);padding:0.22rem 0;border-bottom:0.5px solid var(--bdr);line-height:1.5}
+.src-it:last-child{border-bottom:none}
+.unc-box{background:#FFF9ED;border:0.5px solid #E8C862;border-radius:var(--rs);padding:0.72rem;margin-top:0.65rem}
+.unc-t{font-size:0.77rem;font-weight:700;color:#7A5C00;margin-bottom:0.38rem}
+.unc-it{font-size:0.77rem;color:#5C4400;padding:0.22rem 0;border-bottom:0.5px solid #E8C862;line-height:1.5}
+.unc-it:last-child{border-bottom:none}
+.cmp-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0.85rem}
+.cmp-side{display:flex;flex-direction:column;gap:0.42rem}
+.cmp-lbl{font-size:0.75rem;font-weight:700;color:var(--muted);padding-bottom:0.3rem;border-bottom:1px solid var(--bdr)}
+.cmp-txt{flex:1;background:var(--cream);border:0.5px solid var(--bds);border-radius:var(--rs);padding:0.9rem;font-size:0.82rem;line-height:1.8;overflow-y:auto;max-height:450px;white-space:pre-wrap;direction:rtl;font-family:'Heebo',sans-serif}
+.act-bar{display:flex;gap:0.5rem;margin-top:0.85rem;flex-wrap:wrap}
+.btn{font-family:'Heebo',sans-serif;cursor:pointer;border-radius:var(--rs);border:none;transition:all 0.2s;font-size:0.78rem;font-weight:600;padding:0.38rem 0.78rem;display:inline-flex;align-items:center;gap:0.3rem}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#fff;box-shadow:0 2px 6px rgba(184,134,11,0.28)}
+.btn-g:hover:not(:disabled){transform:translateY(-1px)}
+.btn-s{background:var(--cream-d);color:var(--brown);border:0.5px solid var(--bds)}
+.btn-s:hover:not(:disabled){background:var(--gold-l)}
+.btn-d{background:#FEF0F0;color:#A32D2D;border:0.5px solid #F09090}
+.btn-d:hover{background:#FFE0E0}
+.err{background:#FEF0F0;border:0.5px solid #F09090;border-radius:var(--rs);padding:0.65rem;color:#A32D2D;font-size:0.78rem;margin-top:0.55rem;line-height:1.5}
+.info{background:#EEF6FF;border:0.5px solid #90B8E0;border-radius:var(--rs);padding:0.65rem 0.9rem;font-size:0.77rem;color:#1A4A7A;line-height:1.55;margin-bottom:0.85rem}
+.qlty{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:20px;font-weight:600}
+.ql-h{background:#E0F0E0;color:#2A5A2A}
+.ql-m{background:#FFF3CC;color:#7A5C00}
+.ql-l{background:#FFE0E0;color:#A32D2D}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:var(--r);padding:1.35rem;width:90%;max-width:460px;box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+.modal-t{font-family:'Frank Ruhl Libre',serif;font-size:1.05rem;font-weight:700;color:var(--brown-d);margin-bottom:0.9rem}
+.mf-row{margin-bottom:0.65rem}
+.mf-row label{font-size:0.75rem;font-weight:700;color:var(--muted);display:block;margin-bottom:0.22rem}
+.mf-row input,.mf-row select{width:100%;padding:0.45rem 0.7rem;font-size:0.85rem;border:1.5px solid var(--bds);border-radius:var(--rs);background:var(--cream);color:var(--text);direction:rtl;outline:none;font-family:'Heebo',sans-serif}
+.mf-row input:focus,.mf-row select:focus{border-color:var(--gold)}
+.modal-acts{display:flex;gap:0.45rem;justify-content:flex-start;margin-top:0.9rem}
+.empty-tab{text-align:center;padding:2.5rem;color:var(--muted);font-size:0.82rem;opacity:0.55}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div>
+    <div class="hdr-title">📖 ספריית שיעורי תורה</div>
+    <div class="hdr-sub">עורך תורני מקצועי — ניקוי, עריכה, סיכום</div>
+  </div>
+  <div class="api-wrap">
+    <input type="password" id="apikey" placeholder="sk-proj-... (OpenAI)" autocomplete="off">
+    <span class="apibdg no" id="apibdg">לא מוגדר</span>
+    <button class="btn btn-s" onclick="saveKey()" style="font-size:0.7rem;padding:0.28rem 0.55rem">שמור</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <aside class="sidebar">
+    <div class="sb-hdr">
+      <div class="sb-title">📚 השיעורים שלי</div>
+      <input class="sb-search" id="sb-search" placeholder="חיפוש..." oninput="renderSB()">
+    </div>
+    <div class="sb-list" id="sb-list">
+      <button class="new-btn" onclick="openModal()">＋ שיעור חדש</button>
+      <div id="sc-list"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="empty" id="empty">
+      <div class="empty-icon">📖</div>
+      <div class="empty-text">ברוכה הבאה לספריית שיעורי תורה</div>
+      <div class="empty-sub">לחצי על "שיעור חדש" כדי להתחיל</div>
+      <button class="btn btn-g" onclick="openModal()" style="margin-top:0.35rem">＋ שיעור חדש</button>
+    </div>
+
+    <div class="sv hidden" id="sv">
+      <div class="sv-hdr">
+        <div style="display:flex;align-items:flex-start;gap:0.65rem">
+          <input class="sv-name" id="sv-name" placeholder="שם השיעור..." onchange="saveMeta()">
+          <button class="star-btn" id="star-btn" onclick="toggleStar()">☆</button>
+          <button class="btn btn-d" onclick="delShiur()" style="font-size:0.7rem;padding:0.25rem 0.55rem">🗑</button>
+        </div>
+        <div class="sv-meta">
+          <div class="mf">👤 <input id="m-rabbi" placeholder="שם הרב" onchange="saveMeta()" style="width:110px"></div>
+          <div class="mf">📌
+            <select id="m-topic" onchange="saveMeta()">
+              <option value="">נושא...</option>
+              <option>מוסר</option><option>פרשת שבוע</option><option>הלכה</option>
+              <option>אמונה וביטחון</option><option>שבת</option><option>חינוך</option>
+              <option>תפילה</option><option>חגים</option><option>גמרא</option>
+              <option>חסידות</option><option>סיפורי צדיקים</option><option>השקפה</option>
+            </select>
+          </div>
+          <div class="mf">🔖
+            <select id="m-status" onchange="saveMeta()">
+              <option value="new">חדש</option>
+              <option value="processing">בתהליך</option>
+              <option value="ready">מוכן</option>
+              <option value="check">צריך בדיקה</option>
+            </select>
+          </div>
+          <span id="m-date" style="font-size:0.7rem;color:var(--muted)"></span>
+          <span id="ql-badge"></span>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tb on" onclick="switchTab('upload')">🎵 העלאה</button>
+        <button class="tb" onclick="switchTab('raw')">📝 גולמי</button>
+        <button class="tb" onclick="switchTab('clean')">✍️ נקי</button>
+        <button class="tb" onclick="switchTab('edited')">📋 מסודר</button>
+        <button class="tb" onclick="switchTab('summary')">💡 סיכום</button>
+        <button class="tb" onclick="switchTab('sources')">🔍 מקורות</button>
+        <button class="tb" onclick="switchTab('check')">⚠️ לבדיקה</button>
+        <button class="tb" onclick="switchTab('compare')">⚖️ השוואה</button>
+      </div>
+
+      <div class="panels">
+        <!-- Upload -->
+        <div class="panel on" id="p-upload">
+          <div class="upload-area" id="upa" onclick="$('fi').click()">
+            <div class="uicon">🎵</div>
+            <div class="utext">לחצי לבחירת קובץ שיעור</div>
+            <div class="usub">MP3, M4A, WAV, OGG — כל גודל (קבצים גדולים יפוצלו אוטומטית)</div>
+          </div>
+          <input type="file" id="fi" accept=".mp3,.m4a,.wav,.ogg,.webm" onchange="handleFile(this.files[0])">
+          <div class="fbar hidden" id="fbar">
+            <span>🎵</span>
+            <div>
+              <div style="font-size:0.8rem;font-weight:600;color:var(--brown-d)" id="fn"></div>
+              <div style="font-size:0.7rem;color:var(--muted)" id="fs"></div>
+            </div>
+            <span class="ctag" id="ct" style="margin-right:auto"></span>
+          </div>
+          <div id="err" class="err hidden"></div>
+          <div style="display:flex;gap:0.45rem;margin-top:0.7rem;flex-wrap:wrap">
+            <button class="btn btn-g" id="btn-tr" disabled onclick="startAll()">📖 תמללי ועבדי</button>
+            <button class="btn btn-s" onclick="exportTxt()">💾 TXT</button>
+            <button class="btn btn-s" onclick="exportMd()">📄 Markdown</button>
+          </div>
+          <div class="prog-wrap hidden" id="prog">
+            <div class="steps-row">
+              <div class="sp" id="sp1">① תמלול</div>
+              <div class="sp" id="sp2">② זיהוי</div>
+              <div class="sp" id="sp3">③ ניקוי</div>
+              <div class="sp" id="sp4">④ בדיקה</div>
+              <div class="sp" id="sp5">⑤ עריכה</div>
+              <div class="sp" id="sp6">⑥ סיכום</div>
+            </div>
+            <div class="pbg"><div class="pb" id="pb"></div></div>
+            <div class="pstat"><div class="spin"></div><span id="pmsg">מכינה...</span></div>
+          </div>
+        </div>
+
+        <!-- Raw -->
+        <div class="panel" id="p-raw">
+          <div class="empty-tab" id="raw-e">📝 התמלול הגולמי יופיע כאן</div>
+          <div class="tbox raw hidden" id="raw-c"></div>
+        </div>
+
+        <!-- Clean -->
+        <div class="panel" id="p-clean">
+          <div class="empty-tab" id="clean-e">✍️ התמלול המנוקה יופיע כאן</div>
+          <div class="tbox raw hidden" id="clean-c"></div>
+        </div>
+
+        <!-- Edited -->
+        <div class="panel" id="p-edited">
+          <div class="empty-tab" id="edited-e">📋 התמלול הערוך יופיע כאן</div>
+          <div id="edited-acts" class="view-bar hidden">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--muted)">תצוגה:</span>
+            <button class="vbtn on" id="vb-sections" onclick="setView('sections')">📑 פסקאות</button>
+            <button class="vbtn" id="vb-med" onclick="setView('titles')">📑 עם כותרות</button>
+            <button class="vbtn" id="vb-srt" onclick="setView('notitles')">📄 בלי כותרות</button>
+            <div id="vload" class="hidden" style="display:flex;align-items:center;gap:0.35rem"><div class="spin"></div><span style="font-size:0.72rem;color:var(--muted)">מכין...</span></div>
+          </div>
+          <div class="tbox hidden" id="edited-c"></div>
+        </div>
+
+        <!-- Summary -->
+        <div class="panel" id="p-summary">
+          <div class="empty-tab" id="sum-e">💡 הסיכום יופיע כאן</div>
+          <div id="sum-acts" class="view-bar hidden">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--muted)">סוג סיכום:</span>
+            <button class="vbtn on" id="sb-points" onclick="setSumView('points')">📌 נקודות עיקריות</button>
+            <button class="vbtn" id="sb-medium" onclick="setSumView('medium')">📄 סיכום בינוני</button>
+            <button class="vbtn" id="sb-short" onclick="setSumView('short')">⚡ סיכום קצר</button>
+            <div id="sload" class="hidden" style="display:flex;align-items:center;gap:0.35rem"><div class="spin"></div><span style="font-size:0.72rem;color:var(--muted)">מכין...</span></div>
+          </div>
+          <div id="sum-c" class="hidden"></div>
+        </div>
+
+        <!-- Sources -->
+        <div class="panel" id="p-sources">
+          <div class="empty-tab" id="src-e">🔍 המקורות יופיעו כאן</div>
+          <div id="src-c" class="hidden"></div>
+        </div>
+
+        <!-- Check -->
+        <div class="panel" id="p-check">
+          <div class="empty-tab" id="chk-e">⚠️ מילים לבדיקה יופיעו כאן</div>
+          <div id="chk-c" class="hidden"></div>
+        </div>
+
+        <!-- Compare -->
+        <div class="panel" id="p-compare">
+          <div class="empty-tab" id="cmp-e">⚖️ ההשוואה תופיע לאחר תמלול</div>
+          <div class="cmp-wrap hidden" id="cmp-w">
+            <div class="cmp-side"><div class="cmp-lbl">📝 תמלול גולמי</div><div class="cmp-txt" id="cmp-raw"></div></div>
+            <div class="cmp-side"><div class="cmp-lbl">✍️ תמלול מנוקה</div><div class="cmp-txt" id="cmp-clean"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <div class="modal-t">＋ שיעור חדש</div>
+    <div class="mf-row"><label>שם השיעור</label><input id="n-name" placeholder="לדוגמה: הרב לנג — תמימות"></div>
+    <div class="mf-row"><label>שם הרב</label><input id="n-rabbi" placeholder="לדוגמה: הרב מנחם לנג"></div>
+    <div class="mf-row"><label>נושא</label>
+      <select id="n-topic">
+        <option value="">בחרי נושא</option>
+        <option>מוסר</option><option>פרשת שבוע</option><option>הלכה</option>
+        <option>אמונה וביטחון</option><option>שבת</option><option>חינוך</option>
+        <option>תפילה</option><option>חגים</option><option>גמרא</option>
+        <option>חסידות</option><option>סיפורי צדיקים</option><option>השקפה</option>
+      </select>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-g" onclick="createShiur()">צרי שיעור</button>
+      <button class="btn btn-s" onclick="closeModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var $=function(id){return document.getElementById(id);};
+var sh=function(id){var e=$(id);if(e)e.classList.remove('hidden');};
+var hd=function(id){var e=$(id);if(e)e.classList.add('hidden');};
+
+var DB='torah_lib_v2';
+var S={shiurim:[],cur:null,file:null,vcache:{}};
+
+function loadDB(){try{var d=localStorage.getItem(DB);if(d)S.shiurim=JSON.parse(d);}catch(e){}}
+function saveDB(){try{localStorage.setItem(DB,JSON.stringify(S.shiurim));}catch(e){}}
+function getS(id){return S.shiurim.find(function(s){return s.id===id;});}
+function curS(){return getS(S.cur);}
+
+// API Key
+function saveKey(){
+  var k=$('apikey').value.trim();if(!k)return;
+  window._oai_key=k;
+  try{localStorage.setItem('oai_key',k);}catch(e){}
+  try{sessionStorage.setItem('oai_key',k);}catch(e){}
+  $('apibdg').textContent='מוגדר ✓';$('apibdg').className='apibdg ok';
+}
+function getKey(){
+  var k=window._oai_key||'';
+  if(!k){try{k=localStorage.getItem('oai_key')||'';}catch(e){}}
+  if(!k){try{k=sessionStorage.getItem('oai_key')||'';}catch(e){}}
+  return k;
+}
+(function(){
+  var k=getKey();
+  if(k){window._oai_key=k;$('apikey').value=k;$('apibdg').textContent='מוגדר ✓';$('apibdg').className='apibdg ok';}
+})();
+
+// Sidebar
+function renderSB(){
+  var q=($('sb-search').value||'').toLowerCase();
+  var el=$('sc-list');el.innerHTML='';
+  var list=S.shiurim.filter(function(s){return !q||(s.name||'').toLowerCase().includes(q)||(s.rabbi||'').toLowerCase().includes(q);});
+  if(!list.length){el.innerHTML='<div class="no-sh">אין שיעורים עדיין</div>';return;}
+  list.slice().reverse().forEach(function(s){
+    var d=document.createElement('div');
+    d.className='sc'+(s.id===S.cur?' active':'');
+    d.onclick=function(){openShiur(s.id);};
+    var sm={ready:'s-ready',processing:'s-proc',check:'s-check',new:'s-new'}[s.status||'new']||'s-new';
+    var st={ready:'מוכן',processing:'בתהליך',check:'צריך בדיקה',new:'חדש'}[s.status||'new']||'חדש';
+    d.innerHTML='<div class="sc-top"><div class="sc-name">'+(s.name||'שיעור ללא שם')+'</div>'+
+      '<button class="star-btn'+(s.starred?' on':'')+'" onclick="event.stopPropagation();starId(\''+s.id+'\')">'+(s.starred?'⭐':'☆')+'</button></div>'+
+      '<div class="sc-rabbi">'+(s.rabbi||'')+'</div>'+
+      '<div class="sc-meta"><span class="sbdg '+sm+'">'+st+'</span>'+
+      (s.topic?'<span class="ttag">'+s.topic+'</span>':'')+
+      '<span class="sc-date">'+(s.date||'')+'</span></div>';
+    el.appendChild(d);
+  });
+}
+
+// Modal
+function openModal(){$('n-name').value='';$('n-rabbi').value='';$('n-topic').value='';sh('modal');setTimeout(function(){$('n-name').focus();},80);}
+function closeModal(){hd('modal');}
+function createShiur(){
+  var s={id:'s'+Date.now(),name:$('n-name').value.trim()||'שיעור חדש',rabbi:$('n-rabbi').value.trim(),topic:$('n-topic').value,status:'new',date:new Date().toLocaleDateString('he-IL'),starred:false,raw:'',clean:'',edited:'',summary:null,sources:null,uncertain:[]};
+  S.shiurim.push(s);saveDB();closeModal();renderSB();openShiur(s.id);
+}
+
+// Open Shiur
+function openShiur(id){
+  S.cur=id;S.file=null;S.vcache={};
+  var s=getS(id);if(!s)return;
+  hd('empty');sh('sv');
+  $('sv-name').value=s.name||'';
+  $('m-rabbi').value=s.rabbi||'';
+  $('m-topic').value=s.topic||'';
+  $('m-status').value=s.status||'new';
+  $('m-date').textContent=s.date||'';
+  $('star-btn').className='star-btn'+(s.starred?' on':'');
+  $('star-btn').textContent=s.starred?'⭐':'☆';
+  // reset upload
+  $('upa').querySelector('.utext').textContent='לחצי לבחירת קובץ שיעור';
+  hd('fbar');hd('prog');hd('err');
+  $('btn-tr').disabled=true;$('fi').value='';
+  showContent(s);
+  switchTab('upload');
+  renderSB();
+}
+
+function showContent(s){
+  // Raw
+  if(s.raw){hd('raw-e');$('raw-c').textContent=s.raw;sh('raw-c');}else{sh('raw-e');hd('raw-c');}
+  // Clean
+  if(s.clean){hd('clean-e');$('clean-c').textContent=s.clean;sh('clean-c');}else{sh('clean-e');hd('clean-c');}
+  // Edited
+  if(s.edited){hd('edited-e');$('edited-c').innerHTML=s.edited;sh('edited-c');sh('edited-acts');}else{sh('edited-e');hd('edited-c');hd('edited-acts');}
+  // Summary
+  if(s.summary){hd('sum-e');renderSum(s.summary);sh('sum-c');sh('sum-acts');}else{sh('sum-e');hd('sum-c');hd('sum-acts');}
+  // Sources
+  if(s.sources){hd('src-e');renderSrc(s.sources);sh('src-c');}else{sh('src-e');hd('src-c');}
+  // Check
+  if(s.uncertain&&s.uncertain.length){hd('chk-e');renderCheck(s.uncertain);sh('chk-c');}else{sh('chk-e');hd('chk-c');}
+  // Quality
+  if(s.quality){var qc={גבוה:'ql-h',בינוני:'ql-m',נמוך:'ql-l'}[s.quality]||'ql-m';$('ql-badge').innerHTML='<span class="qlty '+qc+'">איכות: '+s.quality+'</span>';}else{$('ql-badge').innerHTML='';}
+  // Compare
+  if(s.raw&&s.clean){hd('cmp-e');sh('cmp-w');$('cmp-raw').textContent=s.raw;$('cmp-clean').textContent=s.clean;}else{sh('cmp-e');hd('cmp-w');}
+}
+
+function saveMeta(){var s=curS();if(!s)return;s.name=$('sv-name').value;s.rabbi=$('m-rabbi').value;s.topic=$('m-topic').value;s.status=$('m-status').value;saveDB();renderSB();}
+function toggleStar(){var s=curS();if(!s)return;s.starred=!s.starred;$('star-btn').className='star-btn'+(s.starred?' on':'');$('star-btn').textContent=s.starred?'⭐':'☆';saveDB();renderSB();}
+function starId(id){var s=getS(id);if(!s)return;s.starred=!s.starred;saveDB();renderSB();if(id===S.cur){$('star-btn').className='star-btn'+(s.starred?' on':'');$('star-btn').textContent=s.starred?'⭐':'☆';}}
+function delShiur(){if(!confirm('למחוק?'))return;S.shiurim=S.shiurim.filter(function(s){return s.id!==S.cur;});S.cur=null;saveDB();renderSB();hd('sv');sh('empty');}
+
+// Tabs
+function switchTab(n){
+  document.querySelectorAll('.tb').forEach(function(b){b.classList.remove('on');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+  var idx={upload:0,raw:1,clean:2,edited:3,summary:4,sources:5,check:6,compare:7}[n]||0;
+  document.querySelectorAll('.tb')[idx].classList.add('on');
+  $('p-'+n).classList.add('on');
+}
+
+// Upload
+var ua=$('upa');
+ua.addEventListener('dragover',function(e){e.preventDefault();ua.classList.add('over');});
+ua.addEventListener('dragleave',function(){ua.classList.remove('over');});
+ua.addEventListener('drop',function(e){e.preventDefault();ua.classList.remove('over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+function handleFile(f){
+  if(!f)return;hd('err');
+  S.file=f;
+  $('fn').textContent=f.name;
+  var mb=(f.size/1024/1024).toFixed(1);
+  var mins=Math.round(f.size/1024/1024*8);
+  var ch=Math.ceil(f.size/(20*1024*1024));
+  $('fs').textContent=mb+'MB — כ-'+mins+' דקות'+(ch>1?' ('+ch+' חלקים)':'');
+  $('ct').textContent='עלות: $'+(mins*0.006).toFixed(2);
+  sh('fbar');$('btn-tr').disabled=false;
+  ua.querySelector('.utext').textContent=f.name;
+}
+
+function setP(pct,msg,step){
+  $('pb').style.width=pct+'%';$('pmsg').textContent=msg;
+  for(var i=1;i<=6;i++){var e=$('sp'+i);e.classList.remove('on','done');if(i===step)e.classList.add('on');else if(i<step)e.classList.add('done');}
+}
+
+// GPT call
+async function gpt(key,sys,user,max){
+  max=max||4000;
+  var r=await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'gpt-4o-mini',max_tokens:max,messages:[{role:'system',content:sys},{role:'user',content:user}]})
+  });
+  if(!r.ok){var e=await r.json().catch(function(){return{};});throw new Error((e.error&&e.error.message)||'שגיאה '+r.status);}
+  var d=await r.json();return d.choices[0].message.content.trim();
+}
+
+function parseJ(txt){
+  var c=txt.replace(/```json|```/g,'').trim();
+  var m=c.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('JSON לא תקין');
+  return JSON.parse(m[0]);
+}
+
+// Dictionary
+var DICT={
+  'הקבוש ברוך הוא':'הקדוש ברוך הוא','כתוש ברוך הוא':'הקדוש ברוך הוא','כבוש ברוך הוא':'הקדוש ברוך הוא','קדוש בוך':'הקדוש ברוך הוא',
+  'ריבונו של אולם':'ריבונו של עולם','רבונו של אולם':'ריבונו של עולם',
+  'בית המקדוש':'בית המקדש','ביסמקדש':'בית המקדש','בסמקדש':'בית המקדש',
+  'בין הנצורים':'בין המצרים','ירושלים ביומה':'ירושלמי ביומא','ביומה':'ביומא',
+  'נפשחיים':'נפש החיים','שמיר הצלושן':'שמירת הלשון','חבצחי':'החפץ חיים',
+  'בית המקדוש':'בית המקדש','ביס חיינו':'בית חיינו','חורבים':'חורבן','זכר לחורבים':'זכר לחורבן',
+  'ושכנתי בתוכו':'ושכנתי בתוכם','כמגדל דויד צו אורך':'כמגדל דוד צווארך',
+  'רמה חברים':'רמ״ח איברים','רמך חברים':'רמ״ח איברים','מסגידים':'שס״ה גידים','שתי גידים':'שס״ה גידים',
+  'גוגלה מכתילה':'גדול המחטיאו','מעגלים רבו עמו':'מגלין רבו עמו',
+  'עיר מקלות':'עיר מקלט','עיר מקטע':'עיר מקלט','רצח ושגג':'רוצח בשגגה','שויגת':'שוגג',
+  'סינס חינום':'שנאת חינם','ממצווס לא מפסידים':'ממצוות לא מפסידים','מעברות לא מרוויחים':'מעבירות לא מרוויחים',
+  'צמימוס':'תמימות','בצמימוס':'בתמימות',
+  'חזקיה הוא המלך':'חזקיהו המלך','חזקיה הוא':'חזקיהו','מנעשה':'מנשה',
+  'נודו ואביו':'נדב ואביהוא','נודו ואביהו':'נדב ואביהוא',
+  'האגל':'העגל','פורה אדומה':'פרה אדומה','אפיקוימן':'אפיקומן',
+  'שאבעס':'שבת','שאבאס':'שבת','שביס':'שבת',
+  'מוישה':'משה','קוידש':'קודש','פירים':'פורים','סוכיס':'סוכות','אמעס':'אמת','מידויס':'מידות','ברכעס':'ברכות',
+  'גמרה':'גמרא','חזל':'חז״ל','רשיקו':'רש״י','רמבן':'רמב״ן','רמחל':'רמח״ל',
+  'רחמון הניצלן':'רחמנא ליצלן','אלוקיים ניצול':'אלוקי נצור','מוידים':'מודים','רפואינו':'רפאנו',
+  'צפילה':'תפילה','ספילה':'תפילה','שמתפעל':'שמתפלל',
+  'ביאלקוט':'בילקוט שמעוני','תוירה':'תורה','טוירה':'תורה','סורה':'תורה','תהירה':'תורה',
+  'מיצווס':'מצוות','עביירס':'עבירות','שופח דם':'שופך דם','אבוי דזור':'עבודה זרה',
+  'גדולי להדור':'גדולי הדור','תלמיד חוחים':'תלמיד חכם','חוכם':'חכם',
+  'שליטה':'שליט״א','מרקיחת וישיבת':'מרבני ישיבת',
+'בצייתי ממצרים':'בצאתי ממצרים','בצעיתי ממצרים':'בצאתי ממצרים',
+'כתבתי מכל החסדים':'קטונתי מכל החסדים','הצילי נידה':'הצילני נא',
+'ממצווס לא מפסידים':'ממצוות לא מפסידים','מעברות לא מרוויחים':'מעבירות לא מרוויחים'
+};
+
+function applyDict(t){Object.keys(DICT).forEach(function(w){if(t.indexOf(w)!==-1)t=t.split(w).join(DICT[w]);});return t;}
+
+// Whisper prompt
+var WP='שיעור תורה של רב חרדי. עברית תורנית, לשון הקודש, יידיש, ארמית, הגייה אשכנזית.\n'+
+'מילים נפוצות: הקדוש ברוך הוא, ריבונו של עולם, עשיו, יעקב, משה רבנו, גמרא, מסכת, שולחן ערוך,\n'+
+'רחמנא ליצלן, חז״ל, רש״י, רמב״ן, נפש החיים, שמירת הלשון, החפץ חיים, מסילת ישרים,\n'+
+'בית המקדש, חורבן, בין המצרים, ירושלמי ביומא, ושכנתי בתוכם, כמגדל דוד צווארך,\n'+
+'גדול המחטיאו יותר מן ההורגו, עיר מקלט, רוצח בשגגה, מגלין רבו עמו,\n'+
+'רמ״ח איברים ושס״ה גידים, צדיקים קרויים חיים, רשעים קרויים מתים,\n'+
+'שנאת חינם, ממצוות לא מפסידים, מעבירות לא מרוויחים, תמימות,\n'+
+'חזקיהו המלך, ישעיהו הנביא, מנשה, שאול המלך, שמואל הנביא, אגג, עמלק,\n'+
+'נדב ואביהוא, אש זרה, מגילת אסתר, מרדכי, אסתר, הרב מבריסק, חטא העגל, פרה אדומה, אפיקומן.\n'+
+'ספירת העומר, בית מדרש, תלמיד חכם, חברה קדישא, כבוד שמים, לשם שמים, דעת תורה.';
+
+// System prompt — ניקוי תורני מלא (כל 6 השלבים + כל האשכולות)
+var CLEANUP_SYS=
+'אתה עורך תורני מומחה לתמלול שיעורי תורה של רבנים חרדים, ישיבתיים וחסידיים.\n'+
+'כלל ברזל: אסור לתקן לפי צליל בלבד. תקן רק לפי הקשר תורני ברור. ספק = [לא ברור].\n\n'+
+
+'## שלב א — זיהוי סוג שיעור ואשכול מושגים\n'+
+'קרא את כל הטקסט לפני שתתקן מילה אחת. זהה:\n'+
+'1. סוג השיעור: מוסר/גמרא/פרשה/הלכה/אמונה/חסידות/מועדים/סיפורי צדיקים\n'+
+'2. אשכול: תמימות/לא עושים חשבונות | רבי ישראל סלנטר | חזקיהו וישעיהו | שאול ואגג\n'+
+'   נדב ואביהוא | מגילת אסתר | הרב מבריסק | חטא העגל ופרה אדומה | בין המצרים וחורבן\n'+
+'   גדול המחטיאו | עיר מקלט | רמ"ח איברים ושס"ה גידים | ליל הסדר | דף יומי\n'+
+'3. שמות רבנים וספרים שצפויים לפי הנושא\n\n'+
+
+'## שלב ב — זיהוי ביטויים שבורים לפני תיקון\n'+
+'חפש משפטים חסרי משמעות. לכל משפט — בדוק 8 שאלות:\n'+
+'האם זה ביטוי תורני? פסוק? חז"ל? שם ספר? שם רב? מראה מקום? יידיש? הגייה אשכנזית?\n'+
+'נפשחיים=נפש החיים | שמיר הצלושן=שמירת הלשון | גוגלה מכתילה=גדול המחטיאו\n'+
+'ביאלקוט=בילקוט | ביומה=ביומא | מרקיחת וישיבת=מרבני ישיבת\n'+
+'אבידלה כי איכה בניכה=עשה לו כדי שיחיה\n'+
+'בעדיקיו שזה רחמון=בהדי כבשי דרחמנא למה לך\n'+
+'לפקדתי איבר למייבד=מאי דמפקדת איבעי לך למיעבד\n\n'+
+
+'## שלב ג — בדיקת פסוקים ומאמרי חז"ל\n'+
+'תקן ציטוטים רק אם ברור. אסור להשלים פסוק שלא נאמר.\n'+
+'ושכנתי בתוכו=ושכנתי בתוכם\n'+
+'כל דור שלא בנה=כל דור שלא נבנה בית המקדש בימיו כאילו נחרב בימיו\n'+
+'צדיקים קרואים חיים=צדיקים קרויים חיים | רשעים קרואים מתים=רשעים קרויים מתים\n'+
+'כתוב בחי=ונס אל אחת הערים האלה וחי\n'+
+'כתבתי מכל החסדים=קטונתי מכל החסדים | הצילי נידה=הצילני נא\n'+
+'בצייתי/בצעיתי ממצרים=בצאתי ממצרים\n'+
+'הנה שמואל=הנה שמוע מזבח טוב | להקשיב מחרב אלים=להקשיב מחלב אילים\n'+
+'אל תדאמי בנפשך לימרת=אל תדמי בנפשך להימלט\n\n'+
+
+'## שלב ד — זיהוי שמות רבנים וספרים\n'+
+'ודאי (תמיד לתקן): חבצחי=החפץ חיים | שמיר הצלושן=שמירת הלשון | נפשחיים=נפש החיים\n'+
+'הרמבו=הרמב"ם | גוהן/הגוין/הגוהן=הגאון | שליטה=שליט"א | ביאלקוט=בילקוט שמעוני\n'+
+'לפי הקשר: אביסול סלנטר=רבי ישראל סלנטר | אבריסקירוב=הבריסקער רב\n'+
+'מורהב חייש=רבי חיים שמואלביץ | רב שולם שוודרון=רבי שלום שבדרון\n'+
+'חתם סויפר=חתם סופר | כתב סויפר=כתב סופר (רק לפי הקשר ברור)\n'+
+'לא בטוח: [שם לא ברור] — אסור לנחש שמות\n\n'+
+
+'## שלב ה — תיקון לפי 3 רמות\n\n'+
+'רמה 1 — ודאי (תקן תמיד):\n'+
+'הקבוש/כתוש/כבוש ברוך הוא=הקדוש ברוך הוא\n'+
+'ריבונו של אולם=ריבונו של עולם\n'+
+'בית המקדוש/ביסמקדש=בית המקדש\n'+
+'בין הנצורים=בין המצרים\n'+
+'ירושלים ביומה=ירושלמי ביומא\n'+
+'נפשחיים=נפש החיים\n'+
+'שמיר הצלושן=שמירת הלשון\n'+
+'חבצחי=החפץ חיים\n'+
+'ביס חיינו=בית חיינו\n'+
+'ושכנתי בתוכו=ושכנתי בתוכם\n'+
+'רמה חברים/רמך חברים=רמ"ח איברים\n'+
+'מסגידים/שתי גידים=שס"ה גידים\n'+
+'שם המוות=סם המוות\n'+
+'גוגלה מכתילה=גדול המחטיאו\n'+
+'מעגלים רבו עמו=מגלין רבו עמו\n'+
+'עיר מקלות/עיר מקטע=עיר מקלט\n'+
+'רצח ושגג=רוצח בשגגה\n'+
+'שויגת=שוגג\n'+
+'צמימוס/בצמימוס=תמימות/בתמימות\n'+
+'סינס חינום=שנאת חינם\n'+
+'ממצווס לא מפסידים=ממצוות לא מפסידים\n'+
+'מעברות לא מרוויחים=מעבירות לא מרוויחים\n'+
+'חזקיה הוא=חזקיהו | מנעשה=מנשה\n'+
+'ישעיהו ענובי=ישעיהו הנביא\n'+
+'פיריה וריביה=פריה ורביה\n'+
+'נודו ואביו/נודו ואביהו=נדב ואביהוא\n'+
+'שמימי=שמיני\n'+
+'האגל=העגל | פורה אדומה=פרה אדומה\n'+
+'אפיקוימן=אפיקומן\n'+
+'לא יחרץ כלב ראשונו=לא יחרץ כלב לשונו\n'+
+'הגג=אגג | המלאק=עמלק\n'+
+'אין אסתר מגלת=אין אסתר מגדת\n'+
+'אבריסקירוב=הבריסקער רב\n'+
+'שאבעס/שביס=שבת | מוישה=משה\n'+
+'קוידש=קודש | פירים=פורים | סוכיס=סוכות\n'+
+'אמעס=אמת | מידויס=מידות | ברכעס=ברכות\n'+
+'מיצווס=מצוות | תוירה/טוירה/סורה=תורה\n'+
+'גמרה=גמרא | חזל=חז"ל\n'+
+'רשיקו=רש"י | רמבן=רמב"ן | רמחל=רמח"ל\n'+
+'רחמון הניצלן=רחמנא ליצלן\n'+
+'אלוקיים ניצול=אלוקי נצור\n'+
+'מוידים=מודים | רפואינו=רפאנו\n'+
+'צפילה/ספילה=תפילה\n\n'+
+'רמה 2 — לפי הקשר:\n'+
+'שואל=שאול רק אם מלך | שומואל=שמואל רק אם נביא\n'+
+'שומעים=שמים רק בכבוד שמים/לשם שמים\n'+
+'אשם=השם רק בהקשר תפילה\n'+
+'ירושלים=ירושלמי רק אם מקור תורני\n'+
+'ראשי=רש"י רק אם פירוש\n\n'+
+'רמה 3 — לא בטוח:\n'+
+'[שם לא ברור] | [פסוק לא ברור] | [ציטוט גמרא לא ברור]\n'+
+'[ביטוי לא ברור] | [סיפור לא ברור] | [מקור לא ברור]\n\n'+
+
+'## שלב ו — בדיקת תקינות אחרונה\n'+
+'עבור על הטקסט המתוקן ובדוק:\n'+
+'1. האם נשארו משפטים חסרי משמעות? אם כן — טפל.\n'+
+'2. האם הוכנסו תיקונים שגויים? (שומעים=שמים במקום הלא נכון?)\n'+
+'3. האם שם רב/ספר נכתב עקבי לאורך השיעור?\n'+
+'4. האם אותו ביטוי תורני נכתב אחיד?\n\n'+
+
+'## כללים מחייבים\n'+
+'לא לנחש | לא להמציא שמות/פסוקים/מקורות\n'+
+'לא לסכם | לא לקצר | לא לשנות סדר | לא לתרגם יידיש אוטומטית\n'+
+'נקה: אה, אממ, גמגומים — שמור: חזרות הדגשה, סיפורים, שאלות רטוריות\n'+
+'אסור להשאיר משפט חסר משמעות ללא טיפול\n'+
+'החזר טקסט מתוקן בלבד, ללא הסברים.';
+
+var ORGANIZE_SYS='אתה מסדר תמלול שיעור תורה שעבר ניקוי תורני מקצועי.\n\n'+
+'המטרה: תמלול מלא מסודר לקריאה — לא סיכום, לא קיצור, לא שינוי תוכן.\n\n'+
+'כללים מחייבים:\n'+
+'שמור על כל מילה שנאמרה — אל תמחק כלום\n'+
+'חלק לפסקאות לפי מעבר עניין\n'+
+'פתח פסקה חדשה: במעבר מסיפור למסר | ממסר למקור | ממקור לדוגמה | מנושא לנושא\n'+
+'הוסף כותרות משנה עדינות רק כשיש מעבר גדול וברור\n'+
+'הוסף פיסוק נכון (נקודות, פסיקים, מקפים)\n'+
+'שמור על סגנון שיעור בעל פה — לא מאמר ספרותי\n'+
+'לא להוסיף תוכן שלא נאמר | לא לשנות סדר | לא לסכם בשום אופן\n'+
+'סמן [לא ברור] ב: <mark class="unclear">טקסט</mark>\n\n'+
+'דוגמאות לכותרות טובות:\n'+
+'ימי בין המצרים — אבלות מעשית\n'+
+'בית המקדש כצוואר של כלל ישראל\n'+
+'מה נקרא חיים ומה נקרא מוות\n'+
+'גדול המחטיאו יותר מן ההורגו\n'+
+'תמימות — לא עושים חשבונות נגד הציווי\n\n'+
+'החזר HTML בלבד: <h2> לכותרות, <p> לפסקאות.';
+
+var SUM_SYS='אתה מסכם שיעורי תורה. קבל תמלול נקי. החזר JSON בלבד, ללא backticks, בפורמט: title, rabbi, topic_type, main_message, opening, points(מערך), stories(מערך של story+moral), sources(מערך), halacha, closing_message. שפת הרב, ללא דעות, מקורות רק מה שנאמר בבירור.';
+
+var SUM_PROMPTS={
+  points:'סכם שיעור תורה. הדגש נקודות עיקריות, מקורות וסיפורים. החזר JSON: title, main_message, points(מערך), stories(מערך), sources(מערך), halacha.',
+  medium:'סכם שיעור תורה לכשליש מהאורך. כלול רעיונות מרכזיים, פסוקים, דוגמאות. שמור שפת הרב. HTML: <h2> ו-<p>.',
+  short:'סכם שיעור תורה ב-5-8 שורות. רעיון מרכזי ומסר בלבד. HTML: <h2> ו-<p>.'
+};
+
+var SRC_SYS='אתה מזהה מקורות תורניים בשיעור. החזר JSON בלבד ללא backticks, בפורמט: rabbis_mentioned(מערך name+context), books_mentioned(מערך name+context), pesukim(מערך text+source), gemara_quotes(מערך text+source), stories_mentioned(מערך story+protagonist), unclear_marked(מערך). רק מה שנאמר בבירור.';
+
+var CHECK_SYS='אתה בודק תקינות תמלול שיעור תורה. זו רשת ביטחון אחרונה. החזר JSON בלבד ללא backticks, בפורמט: remaining_issues(מערך של text+problem+suggestion), quality_score(גבוה/בינוני/נמוך), quality_notes. בדוק: משפטים חסרי משמעות, תיקונים שגויים, מילים ישיבתיות שנשארו, חוסר עקביות.';
+
+// Chunk transcription
+var CHUNK=20*1024*1024;
+async function transcribe(key,file){
+  if(file.size<=CHUNK){
+    var fd=new FormData();fd.append('file',file);fd.append('model','whisper-1');fd.append('language','he');fd.append('response_format','text');fd.append('prompt',WP);
+    var r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{'Authorization':'Bearer '+key},body:fd});
+    if(!r.ok){var e=await r.json().catch(function(){return{};});throw new Error((e.error&&e.error.message)||'שגיאת תמלול');}
+    return await r.text();
+  }
+  var total=Math.ceil(file.size/CHUNK),parts=[];
+  for(var i=0;i<total;i++){
+    var start=i*CHUNK,end=Math.min(start+CHUNK,file.size);
+    var chunk=file.slice(start,end,file.type);
+    var ext=file.name.split('.').pop()||'mp3';
+    var cf=new File([chunk],'chunk_'+i+'.'+ext,{type:file.type||'audio/mpeg'});
+    setP(5+Math.round((i/total)*20),'מתמלל חלק '+(i+1)+' מתוך '+total+'...',1);
+    var fd2=new FormData();fd2.append('file',cf);fd2.append('model','whisper-1');fd2.append('language','he');fd2.append('response_format','text');fd2.append('prompt',WP);
+    var r2=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{'Authorization':'Bearer '+key},body:fd2});
+    if(!r2.ok){var e2=await r2.json().catch(function(){return{};});throw new Error((e2.error&&e2.error.message)||'שגיאת תמלול חלק '+(i+1));}
+    parts.push((await r2.text()).trim());
+  }
+  return parts.join('\n');
+}
+
+// Main process
+async function startAll(){
+  var key=getKey();
+  if(!key){alert('יש להזין מפתח API');return;}
+  var s=curS();if(!s||!S.file)return;
+  $('btn-tr').disabled=true;hd('err');sh('prog');
+  S.vcache={};
+
+  try{
+    // 1. תמלול
+    var ch=Math.ceil(S.file.size/CHUNK);
+    setP(5,ch>1?'מפצל ומתמלל ('+ch+' חלקים)...':'מתמלל...',1);
+    s.raw=await transcribe(key,S.file);
+    setP(30,'מיישם מילון תיקונים...',2);
+
+    // 2. מילון בסיסי
+    var work=applyDict(s.raw);
+    setP(38,'ניקוי תורני מקצועי...',3);
+
+    // 3. ניקוי AI — שני שלבים
+    var cleaned=await gpt(key,CLEANUP_SYS,'תקן לפי הכללים. זכור: [לא ברור] אם אין ודאות.\n\n'+work,4000);
+    s.clean=cleaned;
+    setP(58,'בדיקת תקינות...',4);
+
+    // 4. בדיקת תקינות
+    try{
+      var chkRaw=await gpt(key,CHECK_SYS,'בדוק:\n\n'+cleaned.slice(0,6000),1000);
+      var chkD=parseJ(chkRaw);
+      s.uncertain=chkD.remaining_issues||[];
+      s.quality=chkD.quality_score||'';
+      // ניקוי שני אם איכות נמוכה
+      if(s.quality==='נמוך'&&s.uncertain.length>0){
+        setP(62,'ניקוי נוסף...',4);
+        var issues=s.uncertain.map(function(u){return u.text;}).join(' | ');
+        var cl2=await gpt(key,CLEANUP_SYS+'\nטפל במיוחד ב: '+issues,'תיקון שני:\n\n'+cleaned,4000);
+        s.clean=cl2;cleaned=cl2;
+      }
+    }catch(e){s.uncertain=[];s.quality='בינוני';}
+    setP(68,'מסדר לקריאה...',5);
+
+    // 5. סידור
+    var edited=await gpt(key,ORGANIZE_SYS,'סדר:\n\n'+cleaned,4000);
+    s.edited=edited.replace(/```html|```/g,'').trim();
+    S.vcache.sections=s.edited;
+    setP(80,'מפיק סיכום...',6);
+
+    // 6. סיכום
+    try{var sd=await gpt(key,SUM_PROMPTS.points,'סכם:\n\n'+cleaned.slice(0,8000),1500);s.summary=parseJ(sd);}catch(e){s.summary=null;}
+    setP(90,'מזהה מקורות...',6);
+
+    // 7. מקורות
+    try{var rd=await gpt(key,SRC_SYS,'זהה:\n\n'+cleaned.slice(0,8000),1000);s.sources=parseJ(rd);}catch(e){s.sources=null;}
+
+    s.status='ready';saveDB();
+    setP(100,'הכל מוכן!',6);
+    setTimeout(function(){
+      hd('prog');showContent(s);renderSB();
+      $('btn-tr').disabled=false;switchTab('edited');
+    },450);
+
+  }catch(err){
+    hd('prog');$('err').textContent='שגיאה: '+err.message;sh('err');$('btn-tr').disabled=false;
+  }
+}
+
+// View modes
+async function setView(mode){
+  var s=curS();if(!s||!s.clean)return;
+  if(S.vcache[mode]){$('edited-c').innerHTML=S.vcache[mode];return;}
+  var key=getKey();if(!key)return;
+  var loader=$('vload');loader.classList.remove('hidden');
+  $('edited-c').style.opacity='0.4';
+  document.querySelectorAll('.vbtn').forEach(function(b){b.classList.remove('on');});
+  $('vb-'+{sections:'sec',medium:'med',short:'srt'}[mode]).classList.add('on');
+  var prompts={
+    sections:ORGANIZE_SYS,
+    titles:ORGANIZE_SYS,
+    notitles:'אתה מסדר תמלול שיעור תורה שעבר ניקוי תורני. שמור על כל מילה שנאמרה. חלק לפסקאות לפי מעבר עניין. אל תוסיף כותרות. הוסף פיסוק. החזר HTML בלבד: <p> לפסקאות בלבד.',
+  };
+  try{
+    var res=await gpt(key,prompts[mode],(mode==='sections'?'סדר:\n\n':'סכם:\n\n')+s.clean,4000);
+    var html=res.replace(/```html|```/g,'').trim();
+    S.vcache[mode]=html;if(mode==='sections'){s.edited=html;saveDB();}
+    $('edited-c').innerHTML=html;
+  }catch(e){$('edited-c').innerHTML='<p style="color:#A32D2D">שגיאה: '+e.message+'</p>';}
+  finally{loader.classList.add('hidden');$('edited-c').style.opacity='1';}
+}
+
+// Render Summary
+function renderSum(d){
+  var c=$('sum-c');if(!d){c.innerHTML='<div class="empty-tab">אין סיכום</div>';return;}
+  var h='';
+  if(d.title)h+='<div class="sum-sec"><div class="sum-h">📖 '+d.title+'</div>'+(d.rabbi?'<div class="sum-p">👤 '+d.rabbi+'</div>':'')+' </div>';
+  if(d.main_message)h+='<div class="sum-sec"><div class="sum-h">💡 המסר המרכזי</div><div class="sum-p">'+d.main_message+'</div></div>';
+  if(d.opening)h+='<div class="sum-sec"><div class="sum-h">פתיחה</div><div class="sum-p">'+d.opening+'</div></div>';
+  if((d.points||[]).length)h+='<div class="sum-sec"><div class="sum-h">📌 נקודות עיקריות</div>'+(d.points||[]).map(function(p){return '<div class="sum-li">'+p+'</div>';}).join('')+'</div>';
+  if((d.stories||[]).length)h+='<div class="sum-sec"><div class="sum-h">📚 סיפורים</div>'+(d.stories||[]).map(function(st){return '<div class="sum-li"><b>'+st.story+'</b>'+(st.moral?' — '+st.moral:'')+'</div>';}).join('')+'</div>';
+  if((d.sources||[]).length)h+='<div class="sum-sec"><div class="sum-h">🔗 מקורות</div><div>'+(d.sources||[]).map(function(s){return '<span class="sbdge">'+s+'</span>';}).join('')+'</div></div>';
+  if(d.halacha)h+='<div class="sum-sec" style="background:#F0F8F0;border-right:4px solid #5A9E5A;padding:0.75rem;border-radius:0 8px 8px 0"><div class="sum-h" style="color:#2A5A2A">⚖️ הלכה למעשה</div><div class="sum-p">'+d.halacha+'</div></div>';
+  if(d.closing_message)h+='<div class="sum-sec"><div class="sum-h">סיום</div><div class="sum-p">'+d.closing_message+'</div></div>';
+  c.innerHTML=h||'<div class="empty-tab">אין נתונים</div>';
+}
+
+// Render Sources
+function renderSrc(d){
+  var c=$('src-c');
+  if(!d){c.innerHTML='<div class="empty-tab">אין מקורות</div>';return;}
+  var h='<div class="src-grid">';
+  var dq='"';
+  if((d.rabbis_mentioned||[]).length){
+    h+='<div class="src-grp"><div class="src-gt">👤 רבנים</div>';
+    (d.rabbis_mentioned||[]).forEach(function(r){h+='<div class="src-it"><b>'+r.name+'</b> — '+r.context+'</div>';});
+    h+='</div>';
+  }
+  if((d.books_mentioned||[]).length){
+    h+='<div class="src-grp"><div class="src-gt">📚 ספרים</div>';
+    (d.books_mentioned||[]).forEach(function(b){h+='<div class="src-it"><b>'+b.name+'</b> — '+b.context+'</div>';});
+    h+='</div>';
+  }
+  if((d.pesukim||[]).length){
+    h+='<div class="src-grp"><div class="src-gt">📜 פסוקים</div>';
+    (d.pesukim||[]).forEach(function(p){
+      var src=p.source ? ' ('+p.source+')' : '';
+      h+='<div class="src-it">'+p.text+src+'</div>';
+    });
+    h+='</div>';
+  }
+  if((d.gemara_quotes||[]).length){
+    h+='<div class="src-grp"><div class="src-gt">🔖 גמרא</div>';
+    (d.gemara_quotes||[]).forEach(function(g){
+      var src=g.source ? ' ('+g.source+')' : '';
+      h+='<div class="src-it">'+g.text+src+'</div>';
+    });
+    h+='</div>';
+  }
+  if((d.stories_mentioned||[]).length){
+    h+='<div class="src-grp"><div class="src-gt">📖 סיפורים</div>';
+    (d.stories_mentioned||[]).forEach(function(s){
+      var prot=s.protagonist ? ' — '+s.protagonist : '';
+      h+='<div class="src-it"><b>'+s.story+'</b>'+prot+'</div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  if((d.unclear_marked||[]).length){
+    h+='<div class="unc-box"><div class="unc-t">⚠️ סומן כלא ברור — דורש בדיקה ידנית</div>';
+    (d.unclear_marked||[]).forEach(function(u){
+      h+='<div class="unc-it"><span class="unclear">'+u+'</span></div>';
+    });
+    h+='</div>';
+  }
+  c.innerHTML=h;
+}
+
+// Render Check
+function renderCheck(items){
+  var c=$('chk-c');
+  if(!items||!items.length){c.innerHTML='<div class="empty-tab">✅ לא נמצאו בעיות</div>';return;}
+  var h='<div class="unc-box"><div class="unc-t">⚠️ נמצאו '+items.length+' נקודות לבדיקה:</div>';
+  items.forEach(function(it){
+    h+='<div class="unc-it"><span class="unclear">'+it.text+'</span> — '+it.problem+(it.suggestion?' → '+it.suggestion:'')+'</div>';
+  });
+  h+='</div>';
+  c.innerHTML=h;
+}
+
+// Summary view modes
+var sumViewCache={};
+async function setSumView(mode){
+  var s=curS();if(!s||!s.clean)return;
+  document.querySelectorAll('[id^="sb-"]').forEach(function(b){b.classList.remove('on');});
+  $('sb-'+mode).classList.add('on');
+  if(sumViewCache[mode]){renderSumFromCache(mode,sumViewCache[mode]);return;}
+  var key=getKey();if(!key)return;
+  var loader=$('sload');loader.classList.remove('hidden');
+  $('sum-c').style.opacity='0.4';
+  try{
+    if(mode==='points'){
+      var r=await gpt(key,SUM_PROMPTS.points,'סכם:\n\n'+s.clean.slice(0,8000),1500);
+      var d=parseJ(r);
+      sumViewCache[mode]=d;
+      s.summary=d;saveDB();
+      renderSum(d);
+    }else{
+      var r2=await gpt(key,SUM_PROMPTS[mode],'סכם:\n\n'+s.clean.slice(0,8000),2000);
+      var html=r2.replace(/```html|```/g,'').trim();
+      sumViewCache[mode]=html;
+      $('sum-c').innerHTML=html;
+    }
+  }catch(e){
+    $('sum-c').innerHTML='<p style="color:#A32D2D">שגיאה: '+e.message+'</p>';
+  }finally{
+    loader.classList.add('hidden');
+    $('sum-c').style.opacity='1';
+  }
+}
+function renderSumFromCache(mode,data){
+  if(mode==='points'){renderSum(data);}
+  else{$('sum-c').innerHTML=data;}
+}
+
+// Export
+function exportTxt(){
+  var s=curS();if(!s)return;
+  var t=(s.edited?s.edited.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'');
+  var blob=new Blob([t+'\n\n---\n\n'+(s.clean||'')],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(s.name||'shiur')+'.txt';a.click();
+}
+function exportMd(){
+  var s=curS();if(!s)return;
+  var md='# '+(s.name||'שיעור תורה')+'\n\n';
+  if(s.rabbi)md+='**רב:** '+s.rabbi+'\n';
+  if(s.date)md+='**תאריך:** '+s.date+'\n\n';
+  if(s.edited)md+='## תמלול ערוך\n\n'+s.edited.replace(/<h2>/g,'### ').replace(/<\/h2>/g,'\n').replace(/<p>/g,'').replace(/<\/p>/g,'\n\n').replace(/<[^>]+>/g,'');
+  var blob=new Blob([md],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(s.name||'shiur')+'.md';a.click();
+}
+
+// Init
+loadDB();renderSB();
+</script>
+</body>
+</html>
